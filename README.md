@@ -1,70 +1,56 @@
-# TEKNOFEST Mergen Pars – Robot İzleme ve Kontrol Arayüzü
+# TEKNOFEST Robot Arayüzü
 
-Bu proje, TEKNOFEST Mergen Pars takımı ön çalışma / teknik değerlendirme görevi kapsamında geliştirilen web tabanlı robot izleme ve manuel kontrol panelidir.
+Mergen Pars yazılım ödevi için hazırladığım robot takip ve kontrol arayüzü.
 
-İstemci arayüzü (`index.html`) ile Python tabanlı simülasyon sunucusu (`robot_sunucu.py`) arasında **WebSocket (`ws://localhost:8765`)** protokolü kullanılarak gerçek zamanlı ve çift yönlü (full-duplex) **JSON** veri alışverişi sağlanmaktadır.
+Ödevdeki 4 temel bölümü (durum göstergesi, görev bilgisi, mesaj geçmişi ve manuel kontrol) `index.html` dosyasında topladım. Bonus madde için de verileri arayüzün içinde uydurmak yerine `robot_sunucu.py` diye ayrı bir Python dosyası yazdım ve ikisini WebSocket ile bağladım.
 
-## Özellikler
+## Neler yaptım?
 
-- **8 Farklı Robot Durumu:** `BEKLEME (IDLE)`, `GÖREV İŞLENİYOR`, `YÜKSÜZ HAREKET`, `YÜKLÜ HAREKET`, `PLC KOMUTU BEKLENİYOR`, `DÖNÜŞ`, `HATA` ve `ACİL STOP` durumları yüksek kontrastlı renklerle anlık olarak gösterilir.
-- **Akıllı Görev ve QR Mantığı:**
-  - Alma ve bırakma noktaları yalnızca yeni görev alındığında (`GÖREV İŞLENİYOR`) güncellenir.
-  - QR kodu yalnızca robot hareket halindeyken veya görev işlerken (`GÖREV İŞLENİYOR`, `YÜKSÜZ HAREKET`, `YÜKLÜ HAREKET`, `DÖNÜŞ`) güncellenir; sabit veya hata durumlarında son okunan değer korunur.
-- **Zaman Damgalı Mesaj Geçmişi:** En yeni kayıt her zaman en üstte görünecek şekilde sıralanır; durum değişiklikleri, QR bilgisi ve hata uyarıları anlık loglanır.
-- **Emniyet Kilitli Manuel Kontrol:** Yön butonları yalnızca **Manuel Modu Aktif Et** onay kutusu işaretlendiğinde açılır. Manuel moda geçildiği an otonom döngü duraklatılır ve robot güvenli şekilde `BEKLEME (IDLE)` durumuna alınır.
-  - `İleri` / `Geri` → `YÜKSÜZ HAREKET` (QR güncellenir)
-  - `Sol` / `Sağ` → `DÖNÜŞ` (QR güncellenir)
-  - `DUR` → `BEKLEME (IDLE)` (QR sabit kalır)
-- **Arayüz Tasarımı:** Açık pastel pembe tema (`#fdf2f5`), iki sütunlu düzen ve kritik durumlarda dikkat çeken yüksek kontrastlı uyarı renkleri kullanılmıştır.
+En üstte robotun o anki durumunu gösteren bir şerit var. İstenen 8 durumun hepsi (BEKLEME (IDLE), GÖREV İŞLENİYOR, YÜKSÜZ HAREKET, YÜKLÜ HAREKET, PLC KOMUTU BEKLENİYOR, DÖNÜŞ, HATA, ACİL STOP) hem yazıyla hem farklı renklerle görünüyor. Otonom moddayken bu veriler `robot_sunucu.py` üzerinden 3 saniyede bir rastgele geliyor.
 
-## Kullanılan Teknolojiler
+Sol tarafta görev bilgisi ve manuel kontrol paneli duruyor. Başta alma/bırakma noktalarıyla QR kodu da her 3 saniyede bir rastgele değişiyordu ama sonradan pek mantıklı gelmedi. Robot sabit dururken ya da hatadayken yeni QR okumaması lazım, aynı şekilde bir görev bitmeden hedef noktaların sürekli değişmemesi daha doğru. O yüzden alma ve bırakma noktalarını sadece `GÖREV İŞLENİYOR` durumuna geçince, QR kodunu da robot hareket halindeyken, dönerken veya görev işlerken güncelledim.
 
-- **Ön Yüz (İstemci):** HTML5, CSS3, Vanilla JavaScript (WebSocket API)
-- **Arka Yüz (Simülatör):** Python 3, `asyncio`, `websockets`, `json`
+Manuel kontrol tarafındaki İleri, Geri, Sol, Sağ ve DUR butonları normalde pasif; yanlışlıkla basılmasın diye önce "Manuel Modu Aktif Et" kutusunu işaretlemek gerekiyor. Kutuyu işaretlediğim an otonom döngü duruyor ve robot önce `BEKLEME (IDLE)` durumuna geçiyor. Ortamda gerçek bir yük sensörü olmadığı için İleri ve Geri tuşlarını `YÜKSÜZ HAREKET`, Sol ve Sağ tuşlarını `DÖNÜŞ`, DUR tuşunu da tekrar `BEKLEME (IDLE)` durumuna bağladım. Hareket ve dönüş tuşlarında QR kodu da yenileniyor, DUR'da sabit kalıyor.
 
-## Dosya Yapısı
+Sağ tarafa uzun bir mesaj geçmişi koydum, böylece sayfayı aşağı kaydırmadan her şey tek ekranda takip ediliyor. Gelen mesajlar saat bilgisiyle en üste ekleniyor; durum değişimleri, QR bilgisi, hata uyarıları ve basılan butonlar buraya düşüyor. Göz yormaması ve biraz daha sade durması için açık pembe bir arka plan kullandım, üstteki durum şeridiyle DUR butonunda ise uyarı renklerini canlı bıraktım.
 
-```text
-teknofest-robot-arayuz/
-├── index.html
-├── robot_sunucu.py
-├── video.mp4
-├── gorseller/
-│   ├── hareket.png
-│   ├── hata.png
-│   └── manuel.png
-└── README.md
+## Neden bu teknolojileri seçtim?
+
+Arayüzü masaüstü programı yerine HTML, CSS ve JavaScript ile web tabanlı yaptım çünkü ekstra bir program kurmadan doğrudan tarayıcıda açılıyor ve tasarımını düzenlemek çok pratik. Tek sayfalık bir kontrol ekranı olduğu için de başka bir şeye gerek kalmadan düz HTML, CSS ve JavaScript işimi gördü.
+
+Veri gönderen programı Python ile yazdım; hem yazması rahat hem de robot tarafında sık kullanılıyor. Haberleşmede normal HTTP yerine WebSocket kullandım çünkü sürekli açık ve iki yönlü çalışan bir bağlantı sağlıyor. Böylece arayüzün sürekli "yeni veri var mı?" diye sormasına gerek kalmıyor; hata ya da acil stop geldiği an ekrana düşüyor, ben butona bastığımda da komut direkt sunucuya gidiyor. Verileri tek pakette düzenli yollamak için de JSON kullandım.
+
+## Nasıl çalıştırılır?
+
+Bilgisayarda `websockets` kütüphanesi kurulu değilse önce terminalde şu komutu çalıştırın:
+
+```
+pip install websockets
 ```
 
-## Kurulum ve Çalıştırma
+Sonra proje klasöründe CMD/terminal açıp sunucuyu başlatın:
 
-1. Gerekli Python kütüphanesini yükleyin:
-   ```cmd
-   pip install websockets
-   ```
-2. Proje klasöründe terminal (CMD) açın ve simülasyon sunucusunu başlatın:
-   ```cmd
-   python robot_sunucu.py
-   ```
-   Terminalde `Akıllı Robot WebSocket sunucusu başlatıldı: ws://localhost:8765` çıktısını gördüğünüzde sunucu hazırdır.
-3. Sunucu çalışırken `index.html` dosyasına çift tıklayarak tarayıcıda açın. Arayüz otomatik olarak `ws://localhost:8765` adresine bağlanacaktır.
+```
+python robot_sunucu.py
+```
 
-## Ekran Görüntüleri
+Ekranda `Akıllı Robot WebSocket sunucusu başlatıldı: ws://localhost:8765` yazısı çıkınca `index.html` dosyasına çift tıklayıp tarayıcıda açmanız yeterli. Sayfa açıldığı gibi sunucuya bağlanıyor.
 
-### Otonom Hareket Modu
-![Otonom Hareket Modu](gorseller/hareket.png)
+## Ekran görüntüleri
 
-### Hata / Acil Stop Durumu
-![Hata / Acil Stop Durumu](gorseller/hata.png)
+Otonom hareket hali:
 
-### Manuel Kontrol Modu
-![Manuel Kontrol Modu](gorseller/manuel.png)
+![Hareket](gorseller/hareket.png)
 
-## Demo Videosu
+Hata / Acil Stop durumu:
 
-Arayüzün ve CMD terminalinin eş zamanlı çalıştığı ekran kaydını doğrudan tarayıcıdan izleyebilirsiniz:
+![Hata](gorseller/hata.png)
 
-- [Demo Videosunu İzle (Google Drive)] https://drive.google.com/file/d/1WHjpTduadnx7hIyvT-5EtWo2ZGs7-JB-/view?usp=drive_link
-- Alternatif (indirme): [video.mp4](video.mp4) *(GitHub önizleme göstermezse açılan sayfada **View raw** bağlantısına tıklayarak indirebilirsiniz.)*
+Manuel kontrol açıkken:
 
----
+![Manuel](gorseller/manuel.png)
+
+## Ekran kaydı
+
+- [Videoyu buradan izleyebilirsiniz (Google Drive)] https://drive.google.com/file/d/1WHjpTduadnx7hIyvT-5EtWo2ZGs7-JB-/view?usp=drive_link
+- Repoda da yedek olarak [video.mp4](video.mp4) duruyor. Boyutu biraz büyük olduğu için GitHub önizleme göstermiyor ama açılan sayfada "View raw" diyerek indirilebiliyor.
