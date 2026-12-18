@@ -31,19 +31,16 @@ mevcut_gorev = {
 
 async def baglanti_yonet(websocket):
     print("Arayüz bağlandı!")
-    manuel_mod = False  # Başlangıçta robot otonom (otomatik) modda
+    manuel_mod = False  
 
     async def veri_gonder():
         while True:
-            # Sadece manuel mod KAPALIYKEN 3 saniyede bir veri üret
             if not manuel_mod:
                 secilen = random.choice(DURUMLAR)
 
-                # QR kodu yalnızca robot hareket halindeyken veya görev işlerken güncellenir
                 if secilen["metin"] in HAREKETLI_DURUMLAR:
                     mevcut_gorev["qr"] = f"QR-{random.randint(1000, 9999)}"
 
-                # Alma ve bırakma noktaları sadece yeni görev işlenirken değişir
                 if secilen["metin"] == "GÖREV İŞLENİYOR":
                     yeni_alma = random.choice(NOKTALAR)
                     kalan_noktalar = [n for n in NOKTALAR if n != yeni_alma]
@@ -83,7 +80,6 @@ async def baglanti_yonet(websocket):
                 print("-> Otonom döngü tekrar başlatıldı.")
                 continue
 
-            # Manuel butonlara göre robotun yeni durumunu ve QR bilgisini belirle
             yeni_durum = None
             if mesaj == "DUR":
                 yeni_durum = {"metin": "BEKLEME (IDLE)", "renk": "#6c757d"}
