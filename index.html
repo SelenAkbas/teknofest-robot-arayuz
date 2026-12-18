@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>TEKNOFEST Robot Kontrol Paneli</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #fdf2f5;
+            color: #3a262d;
+            margin: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #6b3044;
+            margin-bottom: 18px;
+            font-size: 26px;
+        }
+
+        #durum-paneli {
+            background-color: #6c757d;
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(107, 48, 68, 0.1);
+            transition: background-color 0.3s ease;
+        }
+
+        #durum-paneli h2 {
+            margin: 0;
+            font-size: 23px;
+            letter-spacing: 0.5px;
+        }
+
+        .ana-izgara {
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .sol-sutun {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sag-sutun {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kart {
+            background-color: #fffafb;
+            border: 1.5px solid #f2cbd7;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(180, 110, 135, 0.06);
+        }
+
+        .kart h3 {
+            margin-top: 0;
+            color: #7d3850;
+            border-bottom: 1px solid #f5dce4;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+
+        .gorev-satiri {
+            display: flex;
+            justify-content: space-between;
+            background-color: #fdf4f7;
+            border: 1px solid #f5dce4;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .gorev-satiri:last-child {
+            margin-bottom: 0;
+        }
+
+        .veri-etiket {
+            font-weight: bold;
+            color: #6b3044;
+        }
+
+        .mod-secimi {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #fceef2;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #f0c2d1;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6b3044;
+        }
+
+        #yon-tuslari {
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        #yon-tuslari button {
+            width: 88px;
+            height: 46px;
+            margin: 4px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1.5px solid #e6a8bc;
+            border-radius: 8px;
+            background-color: #fceef2;
+            color: #5c2738;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        #yon-tuslari button:hover:not(:disabled) {
+            background-color: #f8dce5;
+        }
+
+        #yon-tuslari button:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        #yon-tuslari #btn-dur {
+            background-color: #dc3545;
+            color: white;
+            border-color: #b02a37;
+        }
+
+        #yon-tuslari #btn-dur:hover:not(:disabled) {
+            background-color: #c82333;
+        }
+
+        #yon-tuslari button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        #mesaj-paneli {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #mesaj-listesi {
+            flex: 1;
+            min-height: 360px;
+            max-height: 440px;
+            overflow-y: auto;
+            background-color: #fdf6f8;
+            padding: 14px 14px 14px 30px;
+            border-radius: 8px;
+            border: 1px solid #f2cbd7;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        #mesaj-listesi li {
+            margin-bottom: 6px;
+            border-bottom: 1px dashed #f3d7e0;
+            padding-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>TEKNOFEST Robot Kontrol Arayüzü</h1>
+
+    <div id="durum-paneli">
+        <h2>Robot Durumu: <span id="durum-metni">BEKLEME (IDLE)</span></h2>
+    </div>
+
+    <div class="ana-izgara">
+        <div class="sol-sutun">
+            <div id="gorev-paneli" class="kart">
+                <h3>Görev Bilgisi</h3>
+                <div class="gorev-satiri">
+                    <span>Alma Noktası:</span>
+                    <span id="alma-noktasi" class="veri-etiket">A-01</span>
+                </div>
+                <div class="gorev-satiri">
+                    <span>Bırakma Noktası:</span>
+                    <span id="birakma-noktasi" class="veri-etiket">B-04</span>
+                </div>
+                <div class="gorev-satiri">
+                    <span>Son Okunan QR Kodu:</span>
+                    <span id="son-qr" class="veri-etiket">QR-1024</span>
+                </div>
+            </div>
+
+            <div id="kontrol-paneli" class="kart">
+                <h3>Manuel Kontrol</h3>
+                <label class="mod-secimi">
+                    <input type="checkbox" id="manuel-mod-anahtari"> Manuel Modu Aktif Et
+                </label>
+
+                <div id="yon-tuslari">
+                    <div><button id="btn-ileri" disabled>İleri</button></div>
+                    <div>
+                        <button id="btn-sol" disabled>Sol</button>
+                        <button id="btn-dur" disabled>DUR</button>
+                        <button id="btn-sag" disabled>Sağ</button>
+                    </div>
+                    <div><button id="btn-geri" disabled>Geri</button></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sag-sutun">
+            <div id="mesaj-paneli" class="kart">
+                <h3>Mesaj Geçmişi</h3>
+                <ul id="mesaj-listesi"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const durumPaneli = document.getElementById("durum-paneli");
+        const durumMetni = document.getElementById("durum-metni");
+        const almaNoktasiEl = document.getElementById("alma-noktasi");
+        const birakmaNoktasiEl = document.getElementById("birakma-noktasi");
+        const sonQrEl = document.getElementById("son-qr");
+
+        const manuelAnahtar = document.getElementById("manuel-mod-anahtari");
+        const mesajListesi = document.getElementById("mesaj-listesi");
+        const yonButonlari = [
+            document.getElementById("btn-ileri"),
+            document.getElementById("btn-geri"),
+            document.getElementById("btn-sol"),
+            document.getElementById("btn-sag"),
+            document.getElementById("btn-dur")
+        ];
+
+        function mesajEkle(metin) {
+            const suAn = new Date().toLocaleTimeString("tr-TR");
+            const yeniSatir = document.createElement("li");
+            yeniSatir.textContent = `[${suAn}] ${metin}`;
+            mesajListesi.prepend(yeniSatir);
+        }
+
+        mesajEkle("Arayüz başlatıldı, sunucuya bağlanılıyor...");
+
+        const socket = new WebSocket("ws://localhost:8765");
+
+        socket.onopen = function () {
+            mesajEkle("WebSocket bağlantısı kuruldu (ws://localhost:8765).");
+        };
+
+        socket.onmessage = function (olay) {
+            const veri = JSON.parse(olay.data);
+
+            durumMetni.textContent = veri.durum;
+            durumPaneli.style.backgroundColor = veri.renk;
+            almaNoktasiEl.textContent = veri.alma;
+            birakmaNoktasiEl.textContent = veri.birakma;
+            sonQrEl.textContent = veri.qr;
+
+            if (veri.durum === "HATA" || veri.durum === "ACİL STOP") {
+                mesajEkle("UYARI! Robot durumu: " + veri.durum + " (" + veri.qr + ")");
+            } else {
+                mesajEkle("Robot durumu güncellendi: " + veri.durum + " (" + veri.qr + ")");
+            }
+        };
+
+        socket.onerror = function () {
+            mesajEkle("HATA: Sunucuya bağlanılamadı. Önce robot_sunucu.py programını çalıştırın.");
+        };
+
+        socket.onclose = function () {
+            mesajEkle("Sunucu bağlantısı kapandı.");
+        };
+
+        manuelAnahtar.addEventListener("change", function () {
+            const aktifMi = manuelAnahtar.checked;
+
+            yonButonlari.forEach(function (buton) {
+                buton.disabled = !aktifMi;
+            });
+
+            if (aktifMi) {
+                mesajEkle("Manuel mod AKTİF edildi.");
+                if (socket.readyState === WebSocket.OPEN) {
+                    socket.send("MANUEL_ACIK");
+                }
+            } else {
+                mesajEkle("Manuel mod KAPATILDI.");
+                if (socket.readyState === WebSocket.OPEN) {
+                    socket.send("MANUEL_KAPALI");
+                }
+            }
+        });
+
+        yonButonlari.forEach(function (buton) {
+            buton.addEventListener("click", function () {
+                const komut = buton.textContent;
+                mesajEkle("Manuel Komut Gönderildi: " + komut);
+
+                if (socket.readyState === WebSocket.OPEN) {
+                    socket.send(komut);
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
