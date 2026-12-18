@@ -68,4 +68,3 @@ Arayüzün ve CMD terminalinin eş zamanlı çalıştığı ekran kaydını doğ
 - Alternatif (indirme): [video.mp4](video.mp4) *(GitHub önizleme göstermezse açılan sayfada **View raw** bağlantısına tıklayarak indirebilirsiniz.)*
 
 ---
-*Geliştirici: Selen Akbaş*
